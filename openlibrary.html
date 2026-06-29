@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Search</title>
+    <style>
+    body{
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    text-align: center;
+    margin: 20px;
+}
+
+input{
+    padding: 10px;
+    width: 250px;
+}
+
+button{
+    padding: 10px;
+    cursor: pointer;
+    background: blue;
+    color: white;
+    border: none;
+}
+
+#books{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.book{
+    width: 250px;
+    border: 1px solid gray;
+    border-radius: 10px;
+    background: white;
+    padding: 15px;
+    box-shadow: 2px 2px 8px lightgray;
+}
+
+.book img{
+    width: 150px;
+    height: 220px;
+}
+
+.noImage{
+    width:150px;
+    height:220px;
+    margin:auto;
+    border:1px solid gray;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#eeeeee;
+    color:#555;
+}
+</style>
+</head>
+<body>
+
+<h1>Book Search Application</h1>
+
+<input type="text" id="search" placeholder="Search books">
+<button onclick="searchBooks()">Search</button>
+
+<hr>
+
+<div id="books"></div>
+
+<script>
+ 
+async function searchBooks(){
+
+    let q=document.getElementById("search").value;
+
+    if(q==""){
+        alert("Enter a search term");
+        return;
+    }
+
+    let response=await fetch("https://openlibrary.org/search.json?q="+q);
+
+    let data=await response.json();
+
+    let output=document.getElementById("books");
+
+    output.innerHTML="";
+
+    if(data.docs.length==0){
+        output.innerHTML="<h2>No Books Found</h2>";
+        return;
+    }
+
+    data.docs.slice(0,20).forEach(book=>{
+
+        let cover=book.cover_i?
+        "https://covers.openlibrary.org/b/id/"+book.cover_i+"-M.jpg":
+        "https://via.placeholder.com/150x220?text=No+Cover";
+
+        let author=book.author_name?book.author_name[0]:"Unknown Author";
+
+        let year=book.first_publish_year?book.first_publish_year:"Not Available";
+
+        let edition=book.edition_count?book.edition_count:"Not Available";
+
+        var image;
+
+        if(book.cover_i)
+        {
+            image = "<img src='https://covers.openlibrary.org/b/id/" + book.cover_i + "-M.jpg'>";
+        }
+        else
+        {
+            image = "<div class='noImage'>No Image Available</div>";
+        }
+
+        output.innerHTML += `
+        <div class="book">
+
+        ${image}
+
+        <h3>${book.title}</h3>
+
+        <p><b>Author:</b> ${author}</p>
+
+        <p><b>First Publish:</b> ${year}</p>
+
+        <p><b>Edition Count:</b> ${edition}</p>
+
+        <button onclick="showDetails('${cover}','${book.title}','${author}','${year}','${edition}')">
+        View Details
+        </button>
+
+        </div>
+        `;
+    });
+
+}
+
+function showDetails(cover,title,author,year,edition){
+
+    alert(
+        "Title: "+title+
+        "\nAuthor: "+author+
+        "\nFirst Publish Year: "+year+
+        "\nEdition Count: "+edition
+    );
+
+}
+
+document.getElementById("search").addEventListener("keypress",function(e){
+    if(e.key=="Enter"){
+        searchBooks();
+    }
+});
+
+</script>
+
+</body>
+</html>
